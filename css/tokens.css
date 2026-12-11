@@ -23,6 +23,16 @@
   --yc-shadow-strong: 0 12px 32px rgba(40, 79, 92, .14);
   --yc-overlay:       rgba(46, 58, 53, .45);
 
+  /* 层次扩展色 · 浅色（宣纸的阴阳面） */
+  --yc-deep:          #EFEADC;  /* 最深：纸背 */
+  --yc-surface-3:     #F4F0E3;  /* 第三层表面 */
+  --yc-accent-2:      #7C9CB6;  /* 第二点缀：远山青灰 */
+  --yc-glow:          rgba(47, 111, 106, .10);  /* 柔光 */
+  --yc-border-glow:   #8FBF9F;
+  --yc-nebula-1:      rgba(124, 156, 182, .14);  /* 远山青灰晕染 */
+  --yc-nebula-2:      rgba(143, 191, 159, .12);  /* 浅荷绿晕染 */
+  --yc-nebula-3:      rgba(47, 111, 106, .08);   /* 宣纸青晕染 */
+
   /* 座位状态色（5 种标准术语，语义固定，深色主题只调亮度） */
   --yc-status-free:   #3E8E7E;  /* 空闲 */
   --yc-status-booked: #C99A2E;  /* 已预约 */
@@ -74,6 +84,16 @@
   --yc-shadow:        0 6px 24px rgba(0, 0, 0, .30);
   --yc-shadow-strong: 0 12px 36px rgba(0, 0, 0, .45);
   --yc-overlay:       rgba(3, 10, 24, .72);
+
+  /* 层次扩展色 · 深色（深空的多重星云） */
+  --yc-deep:          #050E20;  /* 最深：深空 */
+  --yc-surface-3:     #173556;  /* 第三层表面：远星星云 */
+  --yc-accent-2:      #6AD4C4;  /* 第二点缀：星青 */
+  --yc-glow:          rgba(95, 182, 232, .14);  /* 星蓝光晕 */
+  --yc-border-glow:   #5FB6E8;
+  --yc-nebula-1:      rgba(140, 123, 224, .18);  /* 星云紫 */
+  --yc-nebula-2:      rgba(95, 182, 232, .12);  /* 星云蓝 */
+  --yc-nebula-3:      rgba(227, 155, 200, .10);  /* 星云粉 */
 
   --yc-status-free:   #5FD3B1;
   --yc-status-booked: #F0C765;

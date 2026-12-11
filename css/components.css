@@ -13,9 +13,15 @@
   transition: all var(--yc-motion);
 }
 .yc-btn:hover { border-color: var(--yc-primary); color: var(--yc-primary); text-decoration: none; }
-.yc-btn--primary { background: var(--yc-primary); border-color: var(--yc-primary); color: #fff; }
+.yc-btn--primary {
+  background: linear-gradient(120deg, var(--yc-primary), var(--yc-primary-2));
+  border-color: var(--yc-primary); color: #fff;
+}
 :root[data-theme="dark"] .yc-btn--primary { color: #06152B; }
-.yc-btn--primary:hover { background: var(--yc-primary-2); border-color: var(--yc-primary-2); color: #fff; }
+.yc-btn--primary:hover {
+  background: linear-gradient(120deg, var(--yc-primary-2), var(--yc-primary));
+  border-color: var(--yc-primary-2); color: #fff;
+}
 :root[data-theme="dark"] .yc-btn--primary:hover { color: #06152B; }
 .yc-btn--ghost { background: transparent; border-color: transparent; color: var(--yc-primary); }
 .yc-btn--sm { padding: 5px 12px; font-size: .84rem; }

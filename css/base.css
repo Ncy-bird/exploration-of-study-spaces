@@ -12,9 +12,16 @@ body {
   font-size: 16px;
   line-height: 1.7;
   color: var(--yc-text);
-  background: var(--yc-bg);
+  background-color: var(--yc-bg);
+  /* 三层柔光晕染：浅色=宣纸流云，深色=银河星云（色值由主题变量提供） */
+  background-image:
+    radial-gradient(900px 520px at 10% -10%, var(--yc-nebula-2), transparent 62%),
+    radial-gradient(780px 500px at 92% 4%,   var(--yc-nebula-1), transparent 60%),
+    radial-gradient(720px 460px at 50% 112%, var(--yc-nebula-3), transparent 66%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
-  transition: background var(--yc-motion) ease, color var(--yc-motion) ease;
+  transition: background-color var(--yc-motion) ease, color var(--yc-motion) ease;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

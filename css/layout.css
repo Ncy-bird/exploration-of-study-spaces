@@ -71,14 +71,18 @@
 .yc-grid-2x2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
 .yc-card {
-  background: var(--yc-surface);
+  background: linear-gradient(155deg, var(--yc-surface) 0%, var(--yc-surface-2) 100%);
   border: 1px solid var(--yc-border);
   border-radius: var(--yc-radius);
   box-shadow: var(--yc-shadow);
   padding: 20px;
-  transition: transform var(--yc-motion), box-shadow var(--yc-motion);
+  transition: transform var(--yc-motion), box-shadow var(--yc-motion), border-color var(--yc-motion);
 }
-.yc-card--hover:hover { transform: translateY(-3px); box-shadow: var(--yc-shadow-strong); }
+.yc-card--hover:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--yc-shadow-strong);
+  border-color: var(--yc-border-glow);
+}
 .yc-card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
 
 /* 左右分栏（P02-02、P05 等） */
