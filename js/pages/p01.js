@@ -60,21 +60,21 @@
     play();
   }
 
-  /* ---------- P01-02 实时数据看板 ---------- */
+  /* ---------- P01-02 实时数据看板（线框图：楼宇名/空余座位/拥挤度 三列） ---------- */
   var statList = document.getElementById('stat-list');
   if (statList) {
     var codes = ['KJ-J01', 'KJ-J02', 'KJ-J12']; // 一教、二教、新太阳
-    statList.innerHTML = codes.map(function (code) {
+    var rows = codes.map(function (code) {
       var sp = YC.getSpace(code);
       var c = YC.countBySpace(code);
-      return '<a class="p01-stat" data-level="' + c.level + '" href="pages/p02-01.html?space=' + code + '">' +
+      return '<a class="p01-stat-row" href="pages/p02-01.html?space=' + code + '">' +
         '<span class="p01-stat-name">' + (sp ? sp.name : code) + '</span>' +
-        '<span class="p01-stat-count"><strong>' + c.free + '</strong><span>空余座</span></span>' +
-        '<span class="p01-stat-meta">拥挤度 ' + c.level +
-          '<span class="p01-stat-bar"><i style="width:' + c.rate + '%"></i></span>' +
-          '<span class="yc-faint">' + c.total + ' 座</span></span>' +
+        '<span class="p01-stat-free">' + c.free + '</span>' +
+        '<span class="p01-stat-level" data-level="' + c.level + '">' + c.level + '</span>' +
         '</a>';
     }).join('');
+    statList.innerHTML =
+      '<div class="p01-stat-head"><span>楼宇名</span><span>空余座位</span><span>拥挤度</span></div>' + rows;
   }
 
   /* ---------- P01-03 星标空间看板 ---------- */
