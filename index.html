@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云窗自习 · 首页</title>
+  <meta name="description" content="云窗自习——校园自习空间综合管理与预约平台，实时查看各楼宇空余座位与拥挤度。">
+  <!-- 防闪烁：首屏前先定主题 -->
+  <script>
+    try {
+      var t = localStorage.getItem('yc-theme');
+      document.documentElement.dataset.theme = t || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages/p01.css">
+</head>
+<body data-page="P01" data-base="./">
+  <div id="site-header"></div>
+
+  <main class="yc-main yc-container">
+    <!-- P01-04 公告轮播 -->
+    <section data-block="P01-04" class="p01-notice" aria-label="公告轮播">
+      <div class="yc-carousel" id="notice-carousel">
+        <div class="yc-carousel-track" id="notice-track"></div>
+        <button class="yc-carousel-nav yc-carousel-nav--prev" id="notice-prev" aria-label="上一条公告">‹</button>
+        <button class="yc-carousel-nav yc-carousel-nav--next" id="notice-next" aria-label="下一条公告">›</button>
+      </div>
+      <div class="yc-carousel-dots" id="notice-dots"></div>
+    </section>
+
+    <!-- 欢迎语 -->
+    <div class="p01-hero">
+      <h1>云窗自习 · 一眼看清哪里有座</h1>
+      <p class="yc-muted">出发前先看实时空余，到座扫码签到，中途临时离座，遇到问题有志愿者协助。</p>
+    </div>
+
+    <!-- 左右分栏：P01-02 实时看板 / P01-03 星标看板 -->
+    <div class="yc-grid yc-grid-2 p01-boards">
+      <section data-block="P01-02" class="yc-card p01-board" aria-label="实时数据看板">
+        <div class="p01-board-head">
+          <h2 class="yc-card-title">实时数据看板</h2>
+          <span class="yc-small yc-faint">数据为课程模拟演示</span>
+        </div>
+        <div class="p01-stat-list" id="stat-list"></div>
+        <a class="yc-btn yc-btn--block" href="pages/p02-01.html">查看全部楼宇 →</a>
+      </section>
+
+      <section data-block="P01-03" class="yc-card p01-board" aria-label="星标空间看板">
+        <div class="p01-board-head">
+          <h2 class="yc-card-title">星标空间看板</h2>
+          <a class="yc-small" href="pages/p05-03.html">管理星标 →</a>
+        </div>
+        <div class="yc-grid yc-grid-2x2" id="star-list"></div>
+      </section>
+    </div>
+
+    <!-- 快捷入口 -->
+    <section class="p01-shortcuts" aria-label="快捷入口">
+      <a class="yc-card yc-card--hover p01-shortcut" href="pages/p02.html">
+        <span class="p01-shortcut-icon">◈</span>
+        <strong>空间查询与预约</strong><span class="yc-small yc-muted">数字地图 · 筛选 · 在线预约</span>
+      </a>
+      <a class="yc-card yc-card--hover p01-shortcut" href="pages/p03.html">
+        <span class="p01-shortcut-icon">◉</span>
+        <strong>座位使用管理</strong><span class="yc-small yc-muted">扫码签到 · 临时离座 · 结束使用</span>
+      </a>
+      <a class="yc-card yc-card--hover p01-shortcut" href="pages/p04.html">
+        <span class="p01-shortcut-icon">✉</span>
+        <strong>消息与服务</strong><span class="yc-small yc-muted">公告 · 报修 · 遗留物品协助</span>
+      </a>
+      <a class="yc-card yc-card--hover p01-shortcut" href="pages/p06.html">
+        <span class="p01-shortcut-icon">✎</span>
+        <strong>自习社区</strong><span class="yc-small yc-muted">座位推荐 · 经验分享</span>
+      </a>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <!-- 数据（.data.js 供 file:// 直接打开） -->
+  <script src="data/spaces.data.js"></script>
+  <script src="data/seats.data.js"></script>
+  <script src="data/notices.data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/pages/p01.js"></script>
+</body>
+</html>

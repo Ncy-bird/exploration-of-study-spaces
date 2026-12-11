@@ -1,0 +1,96 @@
+/* ============================================================
+   p01.css — 首页 P01 私有样式
+   负责人：吴迪。其他成员请勿修改本文件。
+   ============================================================ */
+
+/* 公告轮播 */
+.p01-notice { margin: 22px 0 8px; }
+.p01-notice .yc-carousel {
+  background: linear-gradient(120deg, var(--yc-primary-soft), var(--yc-surface));
+  border: 1px solid var(--yc-border);
+}
+.p01-notice-slide {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: 116px; padding: 22px 58px;
+}
+.p01-notice-label {
+  font-size: .78rem; letter-spacing: 2px; color: var(--yc-primary);
+  font-family: var(--yc-font-ui); margin-bottom: 6px;
+}
+.p01-notice-title {
+  font-size: 1.18rem; font-weight: 700; margin-bottom: 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.p01-notice-summary {
+  font-size: .9rem; color: var(--yc-text-sub);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.p01-notice .yc-carousel-nav { opacity: .75; }
+.p01-notice .yc-carousel-nav:hover { opacity: 1; color: var(--yc-primary); }
+
+/* 欢迎语 */
+.p01-hero { padding: 26px 0 18px; }
+.p01-hero h1 { font-size: 2rem; letter-spacing: 1px; }
+.p01-hero p { margin-bottom: 0; }
+
+/* 看板 */
+.p01-boards { margin-bottom: 26px; }
+.p01-board { display: flex; flex-direction: column; }
+.p01-board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.p01-board-head .yc-card-title { margin-bottom: 12px; }
+
+/* 实时数据看板条目 */
+.p01-stat-list { display: flex; flex-direction: column; gap: 12px; flex: 1; margin-bottom: 16px; }
+.p01-stat {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 14px;
+  padding: 12px 14px; border: 1px solid var(--yc-border);
+  border-radius: var(--yc-radius-sm); background: var(--yc-surface-2);
+  transition: border-color var(--yc-motion), transform var(--yc-motion);
+}
+.p01-stat:hover { border-color: var(--yc-primary); transform: translateX(3px); }
+.p01-stat-name { font-weight: 700; }
+.p01-stat-count {
+  grid-row: span 2; align-self: center; text-align: right;
+  font-family: var(--yc-font-ui); color: var(--yc-primary);
+}
+.p01-stat-count strong { font-size: 1.6rem; display: block; line-height: 1; }
+.p01-stat-count span { font-size: .76rem; color: var(--yc-text-sub); }
+.p01-stat-meta { display: flex; align-items: center; gap: 10px; font-size: .84rem; color: var(--yc-text-sub); }
+.p01-stat-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--yc-border); overflow: hidden; max-width: 180px; }
+.p01-stat-bar i { display: block; height: 100%; border-radius: 3px; background: var(--yc-accent); }
+.p01-stat[data-level="繁忙"] .p01-stat-bar i { background: var(--yc-warning); }
+
+/* 星标座位卡 */
+.p01-star {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  min-height: 112px; padding: 14px;
+  border: 1px solid var(--yc-border); border-radius: var(--yc-radius-sm);
+  background: var(--yc-surface-2);
+}
+.p01-star-id { font-family: var(--yc-font-ui); font-weight: 700; font-size: 1.02rem; }
+.p01-star-space { font-size: .8rem; color: var(--yc-text-sub); }
+.p01-star-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p01-star-empty { grid-column: 1 / -1; text-align: center; padding: 30px; color: var(--yc-text-faint); }
+
+/* 快捷入口 */
+.p01-shortcuts {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px; margin: 8px 0 40px;
+}
+.p01-shortcut {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  color: var(--yc-text);
+}
+.p01-shortcut:hover { color: var(--yc-primary); text-decoration: none; }
+.p01-shortcut-icon {
+  font-size: 1.6rem; color: var(--yc-primary); line-height: 1.2;
+}
+
+@media (max-width: 900px) {
+  .p01-shortcuts { grid-template-columns: repeat(2, 1fr); }
+  .p01-hero h1 { font-size: 1.55rem; }
+  .p01-notice-slide { padding: 18px 44px; }
+}
+@media (max-width: 520px) {
+  .p01-shortcuts { grid-template-columns: 1fr; }
+}
