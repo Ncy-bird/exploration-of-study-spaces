@@ -21,15 +21,15 @@
   color: var(--yc-text); font-weight: 700; white-space: nowrap;
 }
 .yc-logo:hover { text-decoration: none; }
-.yc-logo img { width: 38px; height: 38px; object-fit: contain; border-radius: 50%; }
+.yc-logo img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; }
 .yc-logo .logo-dark { display: none; }
 :root[data-theme="dark"] .yc-logo .logo-light { display: none; }
 :root[data-theme="dark"] .yc-logo .logo-dark { display: block; }
 
 .yc-nav { display: flex; align-items: center; gap: 4px; flex: 1; flex-wrap: nowrap; overflow-x: auto; }
 .yc-nav a {
-  color: var(--yc-text-sub); padding: 8px 12px; border-radius: var(--yc-radius-sm);
-  font-size: .95rem; white-space: nowrap;
+  color: var(--yc-text-sub); padding: 9px 14px; border-radius: var(--yc-radius-sm);
+  font-size: 1.05rem; white-space: nowrap;
 }
 .yc-nav a:hover { color: var(--yc-primary); background: var(--yc-primary-soft); text-decoration: none; }
 .yc-nav a.is-active { color: var(--yc-primary); font-weight: 700; background: var(--yc-primary-soft); }
@@ -38,7 +38,7 @@
 .yc-header-actions a { font-size: .9rem; color: var(--yc-text-sub); white-space: nowrap; }
 .yc-icon-btn {
   background: transparent; border: 1px solid var(--yc-border);
-  width: 36px; height: 36px; border-radius: 50%;
+  width: 40px; height: 40px; border-radius: 50%;
   display: grid; place-items: center; font-size: 1.05rem;
   color: var(--yc-text); transition: all var(--yc-motion);
 }
@@ -53,6 +53,7 @@
 /* ---------- 页脚（P01-05，全站复用） ---------- */
 .yc-footer {
   min-height: var(--yc-footer-h);
+  position: relative; z-index: 1;
   border-top: 1px solid var(--yc-border);
   background: var(--yc-surface);
   display: flex; align-items: center; justify-content: center;
@@ -101,7 +102,7 @@
   .yc-grid-2, .yc-grid-3, .yc-grid-4 { grid-template-columns: 1fr; }
   .yc-split, .yc-split--reverse { grid-template-columns: 1fr; }
   .yc-aside { position: static; }
-  .yc-nav { font-size: .85rem; }
+  .yc-nav { font-size: .92rem; }
   .yc-header-inner { gap: 10px; padding: 0 12px; }
   .yc-logo span { display: none; }
 }

@@ -18,7 +18,7 @@
 }
 .p01-notice-slide {
   display: flex; flex-direction: column; justify-content: center;
-  min-height: 96px; padding: 18px 58px;
+  min-height: 120px; padding: 24px 58px;
 }
 .p01-notice-label {
   font-size: .78rem; letter-spacing: 2px; color: var(--yc-primary);
@@ -36,9 +36,9 @@
 .p01-notice .yc-carousel-nav:hover { opacity: 1; color: var(--yc-primary); }
 
 /* ---------- 两大看板并排（线框图左右分栏） ---------- */
-.p01-boards { margin-bottom: 40px; align-items: stretch; }
-.p01-board { display: flex; flex-direction: column; }
-.p01-board .yc-card-title { margin-bottom: 16px; }
+.p01-boards { margin-bottom: 56px; align-items: stretch; }
+.p01-board { display: flex; flex-direction: column; padding: 28px; }
+.p01-board .yc-card-title { margin-bottom: 20px; }
 
 /* ---------- P01-02 实时数据看板：三列表格 ---------- */
 .p01-stat-table { flex: 1; margin-bottom: 16px; }
@@ -48,7 +48,7 @@
   grid-template-columns: 1.6fr .8fr .8fr;
   align-items: center;
   gap: 8px;
-  padding: 12px 10px;
+  padding: 16px 10px;
 }
 .p01-stat-head {
   font-size: .84rem; color: var(--yc-primary); font-weight: 700;
@@ -67,7 +67,7 @@
 .p01-stat-name { font-weight: 700; }
 .p01-stat-free {
   text-align: center; font-family: var(--yc-font-ui);
-  font-size: 1.25rem; font-weight: 700;
+  font-size: 1.45rem; font-weight: 700;
   background: linear-gradient(120deg, var(--yc-primary), var(--yc-accent));
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: var(--yc-primary);
@@ -80,7 +80,7 @@
 /* ---------- P01-03 星标空间看板：2×2 座位卡 ---------- */
 .p01-star {
   display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  min-height: 96px; padding: 14px;
+  min-height: 130px; padding: 18px;
   border: 1px solid var(--yc-border);
   border-left: 3px solid var(--yc-accent);
   border-radius: var(--yc-radius-sm);

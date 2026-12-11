@@ -33,6 +33,12 @@
   --yc-nebula-2:      rgba(143, 191, 159, .12);  /* 浅荷绿晕染 */
   --yc-nebula-3:      rgba(47, 111, 106, .08);   /* 宣纸青晕染 */
 
+  /* 星图配色（浅色兜底；深色主题在下方覆盖） */
+  --yc-star-line:     rgba(124, 156, 182, .35);  /* 星座连线 */
+  --yc-star-core:     #B9CCE0;  /* 普通星点 */
+  --yc-star-bright:   #DCE7F5;  /* 亮星 */
+  --yc-star-scatter:  rgba(124, 156, 182, .7);  /* 周围散星 */
+
   /* 座位状态色（5 种标准术语，语义固定，深色主题只调亮度） */
   --yc-status-free:   #3E8E7E;  /* 空闲 */
   --yc-status-booked: #C99A2E;  /* 已预约 */
@@ -57,7 +63,7 @@
   --yc-radius-sm: 8px;
   --yc-radius:    14px;
   --yc-radius-lg: 22px;
-  --yc-nav-h:     64px;
+  --yc-nav-h:     76px;
   --yc-footer-h:  56px;
   --yc-maxw:      1180px;
   --yc-gap:       20px;
@@ -94,6 +100,12 @@
   --yc-nebula-1:      rgba(140, 123, 224, .18);  /* 星云紫 */
   --yc-nebula-2:      rgba(95, 182, 232, .12);  /* 星云蓝 */
   --yc-nebula-3:      rgba(227, 155, 200, .10);  /* 星云粉 */
+
+  /* 星图配色 · 银河自习室 */
+  --yc-star-line:     rgba(150, 185, 235, .55);  /* 星座连线：星蓝半透明 */
+  --yc-star-core:     #CFE4FF;  /* 普通星点：淡星蓝 */
+  --yc-star-bright:   #FFFFFF;  /* 亮星：纯白 */
+  --yc-star-scatter:  rgba(205, 225, 255, .85);  /* 周围散星 */
 
   --yc-status-free:   #5FD3B1;
   --yc-status-booked: #F0C765;
