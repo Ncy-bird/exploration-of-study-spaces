@@ -13,20 +13,30 @@ body {
   line-height: 1.7;
   color: var(--yc-text);
   background-color: var(--yc-bg);
-  /* 三层柔光晕染：浅色=宣纸流云，深色=银河星云（色值由主题变量提供） */
-  background-image:
-    radial-gradient(900px 520px at 10% -10%, var(--yc-nebula-2), transparent 62%),
-    radial-gradient(780px 500px at 92% 4%,   var(--yc-nebula-1), transparent 60%),
-    radial-gradient(720px 460px at 50% 112%, var(--yc-nebula-3), transparent 66%);
-  background-size: 150% 150%;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  animation: yc-nebula-drift 26s ease-in-out infinite alternate;
   -webkit-font-smoothing: antialiased;
   transition: background-color var(--yc-motion) ease, color var(--yc-motion) ease;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* 流动云/星云层：三层柔光晕染，靠 transform 平移缩放驱动，浅色流云/深色星云共用 */
+body::before {
+  content: "";
+  position: fixed; inset: -20%;
+  z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 46% 40% at 18% 12%, var(--yc-nebula-2), transparent 64%),
+    radial-gradient(ellipse 42% 38% at 84% 22%, var(--yc-nebula-1), transparent 62%),
+    radial-gradient(ellipse 50% 44% at 52% 96%, var(--yc-nebula-3), transparent 66%);
+  background-repeat: no-repeat;
+  transform-origin: 50% 50%;
+  animation: yc-nebula-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes yc-nebula-drift {
+  0%   { transform: translate3d(-8%, -4%, 0) scale(1); }
+  100% { transform: translate3d(8%, 5%, 0) scale(1.18); }
 }
 
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.35; margin: 0 0 .6em; }
@@ -74,11 +84,7 @@ ul, ol { margin: 0 0 1em; padding-left: 1.6em; }
 .yc-page-head h1 { margin-bottom: .25em; }
 .yc-page-head p { color: var(--yc-text-sub); margin-bottom: 0; }
 
-/* 星云缓慢流动（浅色流云 / 深色银河共用） */
-@keyframes yc-nebula-drift {
-  from { background-position: 0% 0%; }
-  to   { background-position: 100% 100%; }
-}
+/* 星云流动的动态减弱偏好 */
 @media (prefers-reduced-motion: reduce) {
-  body { animation: none; }
+  body::before { animation: none; }
 }
