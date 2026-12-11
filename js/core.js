@@ -13,6 +13,38 @@
   var BASE = document.body.dataset.base || './';   // './' 首页 | '../' pages/ 子页
   var PAGE = document.body.dataset.page || 'P01';
 
+  /* ---------- 星座星图配置（深色背景；数据驱动，改一个常量即可换形态） ----------
+     · STARFIELD_ENABLED：总开关。true=注入星图（方案B）；false=不注入，退回纯 CSS 渐变（方案A）
+     · STAR_MAP_MODE：形态开关。当前仅 'constellation'（星座+散星）；
+       想换形态时在 STAR_MAPS 加一个键（如 { viewBox, constellations, scatter }），把这里改成该键名即可，渲染函数无需改动
+     · 坐标为 0-100 百分比；主星座集中在 x∈[20,80] 以免窄屏 slice 裁掉
+  */
+  var STARFIELD_ENABLED = true;
+  var STAR_MAP_MODE = 'constellation';
+  var STAR_MAPS = {
+    constellation: {
+      viewBox: '0 0 100 100',
+      preserveAspectRatio: 'xMidYMid slice',
+      constellations: [
+        // 北斗七星（勺形）
+        { stars: [[22,30],[28,26],[34,27],[39,32],[45,34],[50,40],[55,38]],
+          links: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6]], bright: [0,3,6] },
+        // 猎户座（腰带三星 + 四角）
+        { stars: [[70,22],[78,24],[69,34],[74,35],[79,36],[68,48],[80,50]],
+          links: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6],[5,6]], bright: [2,3,4] },
+        // 仙后座（W 形）
+        { stars: [[30,62],[38,70],[46,61],[54,70],[62,60]],
+          links: [[0,1],[1,2],[2,3],[3,4]], bright: [2] }
+      ],
+      // 周围散星：[x, y, 半径, 闪烁错相秒数]
+      scatter: [
+        [12,18,.28,-.4],[18,44,.22,-1.7],[26,12,.30,-2.3],[40,16,.24,-.9],
+        [48,48,.20,-3.1],[58,20,.26,-1.2],[84,30,.28,-2.6],[88,56,.22,-.6],
+        [64,76,.30,-1.9],[36,84,.24,-2.8],[16,72,.26,-1.4],[74,68,.20,-3.4]
+      ]
+    }
+  };
+
   /* ---------- 主题 ---------- */
   var THEME_KEY = 'yc-theme';
   function systemTheme() {
@@ -118,6 +150,41 @@
     if (el) el.innerHTML = footerHTML();
   }
 
+  /* ---------- 星座星图 ---------- */
+  function starSVG(cfg) {
+    var p = ['<svg class="yc-starfield-svg" viewBox="' + cfg.viewBox +
+      '" preserveAspectRatio="' + cfg.preserveAspectRatio + '" aria-hidden="true" focusable="false">'];
+    cfg.constellations.forEach(function (c) {
+      c.links.forEach(function (l) {
+        var a = c.stars[l[0]], b = c.stars[l[1]];
+        p.push('<line class="yc-star-line" x1="' + a[0] + '" y1="' + a[1] +
+          '" x2="' + b[0] + '" y2="' + b[1] + '"/>');
+      });
+      c.stars.forEach(function (s, i) {
+        var bright = (c.bright || []).indexOf(i) >= 0;
+        p.push('<circle class="yc-star' + (bright ? ' yc-star--bright' : '') +
+          '" cx="' + s[0] + '" cy="' + s[1] + '" r="' + (bright ? .7 : .45) +
+          '" style="--d:-' + (i * .37).toFixed(2) + 's"/>');
+      });
+    });
+    cfg.scatter.forEach(function (s) {
+      p.push('<circle class="yc-star yc-star--scatter" cx="' + s[0] + '" cy="' + s[1] +
+        '" r="' + s[2] + '" style="--d:' + s[3] + 's"/>');
+    });
+    p.push('</svg>');
+    return p.join('');
+  }
+  function renderStarfield() {
+    if (!STARFIELD_ENABLED || !STAR_MAPS[STAR_MAP_MODE]) return;   // 方案A：不注入任何节点
+    if (document.getElementById('yc-starfield')) return;           // 幂等，防止重复注入
+    var w = document.createElement('div');
+    w.id = 'yc-starfield';
+    w.className = 'yc-starfield';
+    w.setAttribute('aria-hidden', 'true');
+    w.innerHTML = starSVG(STAR_MAPS[STAR_MAP_MODE]);
+    document.body.insertBefore(w, document.body.firstChild);
+  }
+
   /* ---------- URL 参数 ---------- */
   function param(name, fallback) {
     var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
@@ -182,7 +249,7 @@
   /* ---------- 暴露 ---------- */
   global.YC = {
     BASE: BASE, PAGE: PAGE,
-    renderHeader: renderHeader, renderFooter: renderFooter,
+    renderHeader: renderHeader, renderFooter: renderFooter, renderStarfield: renderStarfield,
     toggleTheme: toggleTheme, initTheme: initTheme, systemTheme: systemTheme,
     pageHref: pageHref, asset: asset, param: param,
     getUser: getUser, unreadCount: unreadCount, requireLogin: requireLogin,
@@ -190,12 +257,12 @@
     STATUS: STATUS
   };
 
-  // DOM 就绪后注入导航页脚
+  // DOM 就绪后注入导航页脚与星图
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      initTheme(); renderHeader(); renderFooter();
+      initTheme(); renderHeader(); renderFooter(); renderStarfield();
     });
   } else {
-    initTheme(); renderHeader(); renderFooter();
+    initTheme(); renderHeader(); renderFooter(); renderStarfield();
   }
 })(window);

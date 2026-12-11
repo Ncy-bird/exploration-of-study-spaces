@@ -18,8 +18,10 @@ body {
     radial-gradient(900px 520px at 10% -10%, var(--yc-nebula-2), transparent 62%),
     radial-gradient(780px 500px at 92% 4%,   var(--yc-nebula-1), transparent 60%),
     radial-gradient(720px 460px at 50% 112%, var(--yc-nebula-3), transparent 66%);
+  background-size: 150% 150%;
   background-attachment: fixed;
   background-repeat: no-repeat;
+  animation: yc-nebula-drift 26s ease-in-out infinite alternate;
   -webkit-font-smoothing: antialiased;
   transition: background-color var(--yc-motion) ease, color var(--yc-motion) ease;
   min-height: 100vh;
@@ -48,7 +50,7 @@ ul, ol { margin: 0 0 1em; padding-left: 1.6em; }
   margin: 0 auto;
   padding: 0 20px;
 }
-.yc-main { flex: 1; width: 100%; }
+.yc-main { flex: 1; width: 100%; position: relative; z-index: 1; }
 .yc-muted { color: var(--yc-text-sub); }
 .yc-faint { color: var(--yc-text-faint); }
 .yc-small { font-size: .88rem; }
@@ -71,3 +73,12 @@ ul, ol { margin: 0 0 1em; padding-left: 1.6em; }
 }
 .yc-page-head h1 { margin-bottom: .25em; }
 .yc-page-head p { color: var(--yc-text-sub); margin-bottom: 0; }
+
+/* 星云缓慢流动（浅色流云 / 深色银河共用） */
+@keyframes yc-nebula-drift {
+  from { background-position: 0% 0%; }
+  to   { background-position: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body { animation: none; }
+}
