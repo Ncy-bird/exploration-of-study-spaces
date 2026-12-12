@@ -31,7 +31,7 @@
         width: 11,                    // 带的半宽（百分比）
         wave: { amp: 5, freq: 0.09 }, // 叠加的正弦弯曲，让星带自然
         core: 190,                    // 带内星点数（密集）
-        halo: 70                      // 带外周稀疏散星数
+        halo: 70                      // 带外稀疏散星数
       }
     },
     /* 旧版保留：星座 + 散星（含连线），需要时把 STAR_MAP_MODE 改成 'constellation' 即可 */
@@ -330,7 +330,7 @@
       ctx.fillStyle = fade;
       ctx.fillRect(0, H * 0.45, W, H * 0.15);
       ctx.restore();
-      time += 1;
+      time += 0.7;   // 相位推进步长：越小水波越慢（0.7 ≈ 慢30%）
       rafId = requestAnimationFrame(frame);
     }
     function start() {
