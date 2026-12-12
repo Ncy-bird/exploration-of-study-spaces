@@ -7,9 +7,9 @@
 
 :root {
   /* 基础色板 · 浅色（默认） */
-  --yc-bg:            #F7F4EC;  /* 宣纸底 */
-  --yc-surface:       #FFFDF7;  /* 卡片面 */
-  --yc-surface-2:     #EFEADC;  /* 次级面 */
+  --yc-bg:            #F1EBDD;  /* 宣纸底（加深，拉开与白卡片的层次） */
+  --yc-surface:       #FFFCF4;  /* 卡片面 */
+  --yc-surface-2:     #E7E0CD;  /* 次级面 */
   --yc-text:          #2E3A35;  /* 远黛墨 */
   --yc-text-sub:      #6E7A73;
   --yc-text-faint:    #9AA39D;
@@ -24,14 +24,14 @@
   --yc-overlay:       rgba(46, 58, 53, .45);
 
   /* 层次扩展色 · 浅色（宣纸的阴阳面） */
-  --yc-deep:          #EFEADC;  /* 最深：纸背 */
-  --yc-surface-3:     #F4F0E3;  /* 第三层表面 */
+  --yc-deep:          #E7E0CD;  /* 最深：纸背 */
+  --yc-surface-3:     #EBE5D4;  /* 第三层表面 */
   --yc-accent-2:      #7C9CB6;  /* 第二点缀：远山青灰 */
   --yc-glow:          rgba(47, 111, 106, .10);  /* 柔光 */
   --yc-border-glow:   #8FBF9F;
-  --yc-nebula-1:      rgba(124, 156, 182, .22);  /* 远山青灰晕染 */
-  --yc-nebula-2:      rgba(143, 191, 159, .20);  /* 浅荷绿晕染 */
-  --yc-nebula-3:      rgba(47, 111, 106, .14);   /* 宣纸青晕染 */
+  --yc-nebula-1:      rgba(112, 146, 176, .34);  /* 远山青灰晕染 */
+  --yc-nebula-2:      rgba(126, 180, 148, .32);  /* 浅荷绿晕染 */
+  --yc-nebula-3:      rgba(47, 111, 106, .24);   /* 宣纸青晕染 */
 
   /* 星图配色（浅色兜底；深色主题在下方覆盖） */
   --yc-star-line:     rgba(124, 156, 182, .35);  /* 星座连线 */
