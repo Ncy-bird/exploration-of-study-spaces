@@ -31,13 +31,14 @@ body::before {
     radial-gradient(ellipse 38% 30% at 50% 26%, var(--yc-nebula-3), transparent 66%);
   background-repeat: no-repeat;
   transform-origin: 50% 50%;
-  animation: yc-nebula-drift 18s ease-in-out infinite alternate;
+  animation: yc-nebula-drift 12s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes yc-nebula-drift {
   0%   { transform: translate3d(-8%, -4%, 0) scale(1); }
   100% { transform: translate3d(8%, 5%, 0) scale(1.18); }
 }
+:root[data-theme="dark"] body::before { animation-duration: 18s; }
 
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.35; margin: 0 0 .6em; }
 h1 { font-size: 1.9rem; }
