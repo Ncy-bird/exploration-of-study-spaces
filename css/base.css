@@ -39,6 +39,8 @@ body::before {
   100% { transform: translate3d(8%, 5%, 0) scale(1.18); }
 }
 :root[data-theme="dark"] body::before { animation-duration: 18s; }
+/* 深色主题已由 Canvas 银河接管背景，关掉旧星云晕染，避免与星云底纹叠加显脏 */
+:root[data-theme="dark"] body::before { display: none; }
 
 h1, h2, h3, h4 { font-weight: 700; line-height: 1.35; margin: 0 0 .6em; }
 h1 { font-size: 1.9rem; }

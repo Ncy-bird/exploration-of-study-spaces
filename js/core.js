@@ -19,7 +19,7 @@
        'constellation' 为旧版星座连线图，保留可随时切回。想换形态把这里改成对应键名即可，渲染函数无需改动
      · 坐标为 0-100 百分比；确定性伪随机保证每次刷新星点位置一致（闪烁才稳定不跳）
   */
-  var STARFIELD_ENABLED = true;
+  var STARFIELD_ENABLED = false;   // 旧星图已由 Canvas 银河（renderGalaxy）替代；改回 true 可恢复旧星图作备份
   var STAR_MAP_MODE = 'galaxy-band';
   var STAR_MAPS = {
     /* 第三版：银河密集带 —— 星点沿一条斜向曲线密集分布，越靠带心越亮越密，无连线 */
@@ -357,6 +357,305 @@
     start();
   }
 
+  /* ==================== GalaxyBg BEGIN ====================
+     深色主题动态银河背景（参考 C:/Users/Wudi1/Desktop/银河/galaxy-bg.js，已转 ES5 并内联）
+     纯 Canvas 2D、零依赖、file:// 可用。只在深色/可见/非减少动画时运行。
+     颜色集中在 GALAXY_PALETTE（Canvas 需 RGB 数值，是 var(--yc-*) 变量的字面量例外，改色只改这里）。
+     ============================================================ */
+  var GALAXY_PALETTE = {
+    sky: ['#0E1A3C', '#080F24', '#030612'],       // 夜空径向渐变三段
+    clusters: [                                    // 5 个高斯星团：中心比例 / 半径比例 / 颜色RGB / 密度
+      { x: 0.68, y: 0.22, r: 0.28, color: [220, 235, 255], density: 1.00 },
+      { x: 0.28, y: 0.52, r: 0.22, color: [200, 195, 255], density: 0.75 },
+      { x: 0.75, y: 0.72, r: 0.16, color: [255, 225, 185], density: 0.55 },
+      { x: 0.50, y: 0.12, r: 0.14, color: [195, 215, 255], density: 0.45 },
+      { x: 0.12, y: 0.82, r: 0.10, color: [235, 220, 255], density: 0.35 }
+    ],
+    nebula: [                                      // 星云斑：中心比例 / 半径比例 / RGBA
+      { x: 0.68, y: 0.22, r: 0.28, c: [110, 130, 210, 0.30] },
+      { x: 0.28, y: 0.52, r: 0.22, c: [140, 110, 200, 0.25] },
+      { x: 0.75, y: 0.72, r: 0.16, c: [180, 130, 170, 0.20] },
+      { x: 0.50, y: 0.12, r: 0.14, c: [120, 160, 220, 0.22] }
+    ],
+    farTint:  { purple: [210, 200, 240], blue: [200, 215, 245] }  // 远景散星偏色
+  };
+
+  var GalaxyBg = {
+    _canvas: null, _ctx: null,
+    _dpr: 1, _W: 0, _H: 0,
+    _time: 0, _lastFrame: 0, _rafId: null,
+    _layers: null, _nebulaPattern: null, _clusters: [], _resizeTimer: null,
+    _onResize: null, _loopFn: null, _static: false,
+
+    init: function (options) {
+      var cfg = { canvasId: 'galaxy-canvas', density: 1.0 };
+      if (options) { for (var k in options) if (options.hasOwnProperty(k)) cfg[k] = options[k]; }
+      this._canvas = document.getElementById(cfg.canvasId);
+      if (!this._canvas) return;
+      this._ctx = this._canvas.getContext('2d', { alpha: true });
+      this._static = !!cfg.static;
+      this._onResize = this._onResize || function () {
+        var self = this;
+        if (self._resizeTimer) clearTimeout(self._resizeTimer);
+        self._resizeTimer = setTimeout(function () {
+          if (!self._canvas) return;                 // 停帧后定时器误触发保护
+          self._resize(); self._buildClusters(); self._buildStars(self._density || 0.9); self._buildNebulaPattern();
+          if (self._static) self._renderOnce();
+        }, 180);
+      }.bind(this);
+      this._loopFn = this._loopFn || function (now) {
+        var dt = Math.min((now - this._lastFrame) / 1000, 0.1);
+        this._lastFrame = now; this._time += dt; this._render();
+        this._rafId = requestAnimationFrame(this._loopFn);
+      }.bind(this);
+      window.addEventListener('resize', this._onResize);
+      this._density = cfg.density;
+      this._resize();
+      this._buildClusters();
+      this._buildStars(cfg.density);
+      this._buildNebulaPattern();
+      this._lastFrame = (window.performance && performance.now) ? performance.now() : Date.now();
+      if (this._static) { this._renderOnce(); }
+      else { this._rafId = requestAnimationFrame(this._loopFn); }
+    },
+
+    destroy: function () {
+      if (this._rafId) cancelAnimationFrame(this._rafId);
+      if (this._onResize) window.removeEventListener('resize', this._onResize);
+      if (this._resizeTimer) { clearTimeout(this._resizeTimer); this._resizeTimer = null; }  // 补丁：清定时器
+      this._rafId = null; this._layers = null; this._nebulaPattern = null;
+      this._canvas = null; this._ctx = null;
+    },
+
+    _resize: function () {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this._dpr = dpr;
+      this._W = window.innerWidth; this._H = window.innerHeight;
+      this._canvas.width = this._W * dpr; this._canvas.height = this._H * dpr;
+      this._canvas.style.width = this._W + 'px'; this._canvas.style.height = this._H + 'px';
+    },
+
+    _buildClusters: function () {
+      var W = this._W, H = this._H, M = Math.max(W, H);
+      this._clusters = [];
+      for (var i = 0; i < GALAXY_PALETTE.clusters.length; i++) {
+        var c = GALAXY_PALETTE.clusters[i];
+        this._clusters.push({ cx: W * c.x, cy: H * c.y, radius: M * c.r, color: c.color, density: c.density });
+      }
+    },
+
+    _gaussPoint: function (cx, cy, spread) {
+      var u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      var z = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      var sigma = spread * 0.38;
+      return { x: cx + z * sigma, y: cy + z * sigma * 0.9 };
+    },
+
+    _buildStars: function (densityMul) {
+      var W = this._W, H = this._H, clusters = this._clusters;
+      var layers = { far: [], mid: [], near: [] };
+      var i, j, k;
+      // 远景散星
+      var farCount = Math.round((W * H / 10000) * 1.2 * densityMul);
+      for (i = 0; i < farCount; i++) {
+        layers.far.push({
+          x: Math.random() * W, y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.08, vy: (Math.random() - 0.5) * 0.08,
+          size: 0.3 + Math.random() * 0.5, baseAlpha: 0.18 + Math.random() * 0.28,
+          flickerSpeed: 0.4 + Math.random() * 1.2, flickerPhase: Math.random() * 6.28,
+          tint: Math.random() < 0.3 ? 'purple' : 'blue'
+        });
+      }
+      // 中景星团（高斯聚集）
+      var baseMidCount = Math.round(280 * densityMul);
+      var midPerCluster = Math.ceil(baseMidCount / clusters.length);
+      for (i = 0; i < clusters.length; i++) {
+        var cl = clusters[i];
+        var actualCount = Math.round(midPerCluster * cl.density);
+        for (j = 0; j < actualCount; j++) {
+          var pos = this._gaussPoint(cl.cx, cl.cy, cl.radius);
+          if (pos.x < -20 || pos.x > W + 20 || pos.y < -20 || pos.y > H + 20) continue;
+          var dist = Math.sqrt((pos.x - cl.cx) * (pos.x - cl.cx) + (pos.y - cl.cy) * (pos.y - cl.cy));
+          var near = Math.max(0, 1 - dist / cl.radius);
+          layers.mid.push({
+            x: pos.x, y: pos.y,
+            vx: (Math.random() - 0.5) * 0.12 + (cl.cx - W / 2) * 0.0001,
+            vy: (Math.random() - 0.5) * 0.12 + (cl.cy - H / 2) * 0.0001,
+            size: 0.5 + near * 1.4 + Math.random() * 0.4, baseAlpha: 0.40 + near * 0.50,
+            flickerSpeed: 0.8 + Math.random() * 2.2, flickerPhase: Math.random() * 6.28,
+            clusterIdx: i,
+            tint: Math.random() < 0.15 ? 'white' : (Math.random() < 0.25 ? 'gold' : 'cluster')
+          });
+        }
+      }
+      // 近景大亮星
+      var nearCount = Math.round(22 * densityMul);
+      for (k = 0; k < nearCount; k++) {
+        var cl2 = clusters[Math.floor(Math.random() * clusters.length)];
+        var pos2 = this._gaussPoint(cl2.cx, cl2.cy, cl2.radius * 0.55);
+        layers.near.push({
+          x: pos2.x, y: pos2.y,
+          vx: (Math.random() - 0.5) * 0.1, vy: (Math.random() - 0.5) * 0.1,
+          size: 1.6 + Math.random() * 1.8, baseAlpha: 0.85 + Math.random() * 0.15,
+          flickerSpeed: 0.5 + Math.random() * 1.5, flickerPhase: Math.random() * 6.28
+        });
+      }
+      this._layers = layers;
+    },
+
+    _buildNebulaPattern: function () {
+      var W = this._W, H = this._H, dpr = this._dpr, self = this;
+      var off = document.createElement('canvas');
+      off.width = W * dpr; off.height = H * dpr;
+      var octx = off.getContext('2d');
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 夜空径向渐变
+      var bg = octx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.85);
+      bg.addColorStop(0, GALAXY_PALETTE.sky[0]);
+      bg.addColorStop(0.5, GALAXY_PALETTE.sky[1]);
+      bg.addColorStop(1, GALAXY_PALETTE.sky[2]);
+      octx.fillStyle = bg; octx.fillRect(0, 0, W, H);
+      // 星云斑（lighter 叠加）
+      octx.save(); octx.globalCompositeOperation = 'lighter';
+      GALAXY_PALETTE.nebula.forEach(function (s) {
+        var cx = W * s.x, cy = H * s.y, r = Math.max(W, H) * s.r, c = s.c;
+        var g = octx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ')');
+        g.addColorStop(0.4, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (c[3] * 0.4) + ')');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = g; octx.beginPath(); octx.arc(cx, cy, r, 0, Math.PI * 2); octx.fill();
+      });
+      octx.restore();
+      // 噪点颗粒（一次性）
+      octx.save(); octx.globalCompositeOperation = 'lighter';
+      var grainCount = Math.round(W * H / 3000);
+      for (var i = 0; i < grainCount; i++) {
+        var gx = Math.random() * W, gy = Math.random() * H, boost = 0;
+        for (var c = 0; c < self._clusters.length; c++) {
+          var cl = self._clusters[c];
+          var d = Math.sqrt((gx - cl.cx) * (gx - cl.cx) + (gy - cl.cy) * (gy - cl.cy));
+          if (d < cl.radius) boost += (1 - d / cl.radius) * 0.6;
+        }
+        if (Math.random() > 0.3 + boost) continue;
+        var alpha = 0.04 + Math.random() * 0.12, pick = Math.random(), r, gn, b;
+        if (pick < 0.6)       { r = 180 + Math.random() * 40; gn = 200 + Math.random() * 40; b = 255; }
+        else if (pick < 0.85) { r = 210 + Math.random() * 30; gn = 195 + Math.random() * 30; b = 255; }
+        else                  { r = 255; gn = 220 + Math.random() * 30; b = 170 + Math.random() * 40; }
+        octx.fillStyle = 'rgba(' + Math.floor(r) + ',' + Math.floor(gn) + ',' + Math.floor(b) + ',' + alpha + ')';
+        octx.fillRect(gx, gy, 1.2, 1.2);
+      }
+      octx.restore();
+      this._nebulaPattern = off;
+    },
+
+    _renderOnce: function () { this._render(); },
+
+    _render: function () {
+      if (!this._ctx || !this._nebulaPattern || !this._layers) return;
+      var ctx = this._ctx, dpr = this._dpr, W = this._W, H = this._H;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.drawImage(this._nebulaPattern, 0, 0, W * dpr, H * dpr, 0, 0, W, H);
+      var t = this._time, layers = this._layers, i;
+
+      // 远景散星
+      ctx.save();
+      var far = layers.far;
+      for (i = 0; i < far.length; i++) {
+        var s = far[i];
+        s.x += s.vx; s.y += s.vy;
+        if (s.x < -5) s.x = W + 5; if (s.x > W + 5) s.x = -5;
+        if (s.y < -5) s.y = H + 5; if (s.y > H + 5) s.y = -5;
+        var fl = 0.55 + 0.45 * Math.sin(t * s.flickerSpeed + s.flickerPhase);
+        var a = s.baseAlpha * fl, tint = GALAXY_PALETTE.farTint[s.tint === 'purple' ? 'purple' : 'blue'];
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, 6.28);
+        ctx.fillStyle = 'rgba(' + tint[0] + ',' + tint[1] + ',' + tint[2] + ',' + a + ')'; ctx.fill();
+      }
+      ctx.restore();
+
+      // 中景星团（lighter）
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      var mid = layers.mid;
+      for (i = 0; i < mid.length; i++) {
+        var m = mid[i];
+        m.x += m.vx; m.y += m.vy;
+        if (m.x < -10) m.x = W + 10; if (m.x > W + 10) m.x = -10;
+        if (m.y < -10) m.y = H + 10; if (m.y > H + 10) m.y = -10;
+        var mfl = 0.45 + 0.55 * Math.sin(t * m.flickerSpeed + m.flickerPhase), ma = m.baseAlpha * mfl;
+        var mr, mg, mb;
+        if (m.tint === 'gold')      { mr = 255; mg = 220 + Math.floor(mfl * 30); mb = 160; }
+        else if (m.tint === 'white'){ mr = mg = mb = 255; }
+        else if (m.clusterIdx !== undefined) { var cc = this._clusters[m.clusterIdx].color; mr = cc[0]; mg = cc[1]; mb = cc[2]; }
+        else { mr = 220; mg = 230; mb = 255; }
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.size, 0, 6.28);
+        ctx.fillStyle = 'rgba(' + mr + ',' + mg + ',' + mb + ',' + ma + ')'; ctx.fill();
+      }
+      ctx.restore();
+
+      // 近景大亮星（光晕）
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      var near = layers.near;
+      for (i = 0; i < near.length; i++) {
+        var n = near[i];
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < -20) n.x = W + 20; if (n.x > W + 20) n.x = -20;
+        if (n.y < -20) n.y = H + 20; if (n.y > H + 20) n.y = -20;
+        var nfl = 0.5 + 0.5 * Math.sin(t * n.flickerSpeed + n.flickerPhase), na = n.baseAlpha * nfl;
+        var glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.size * 8);
+        glow.addColorStop(0, 'rgba(240, 245, 255,' + (na * 0.25) + ')');
+        glow.addColorStop(0.3, 'rgba(200, 215, 255,' + (na * 0.08) + ')');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(n.x, n.y, n.size * 8, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.size, 0, 6.28);
+        ctx.fillStyle = 'rgba(255,255,255,' + na + ')'; ctx.fill();
+      }
+      ctx.restore();
+    }
+  };
+
+  /* ---------- 深色银河生命周期 ---------- */
+  var galaxyOn = false;
+  function galaxyShouldRun() {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return document.documentElement.dataset.theme === 'dark' && document.visibilityState !== 'hidden';
+  }
+  function syncGalaxy() {
+    var want = galaxyShouldRun();
+    if (want && !galaxyOn) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // 参考实现默认 1.0；首页卡片遮挡较多，取 1.1 保证留白处能看到星带
+      GalaxyBg.init({ canvasId: 'galaxy-canvas', density: 1.1, static: reduce });
+      galaxyOn = true;
+    } else if (!want && galaxyOn) {
+      GalaxyBg.destroy();
+      galaxyOn = false;
+    }
+  }
+  function renderGalaxy() {
+    if (document.getElementById('yc-galaxyfield')) return;   // 幂等
+    var wrap = document.createElement('div');
+    wrap.id = 'yc-galaxyfield';
+    wrap.className = 'yc-galaxyfield';
+    wrap.setAttribute('aria-hidden', 'true');
+    var canvas = document.createElement('canvas');
+    canvas.id = 'galaxy-canvas';
+    wrap.appendChild(canvas);
+    document.body.insertBefore(wrap, document.body.firstChild);
+    syncGalaxy();
+    document.addEventListener('visibilitychange', syncGalaxy);
+    if (window.MutationObserver) {
+      new MutationObserver(syncGalaxy).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener) {
+      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', function () {
+        if (galaxyOn) { GalaxyBg.destroy(); galaxyOn = false; }
+        syncGalaxy();
+      });
+    }
+  }
+  /* ==================== GalaxyBg END ==================== */
+
   /* ---------- URL 参数 ---------- */
   function param(name, fallback) {
     var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
@@ -422,7 +721,7 @@
   global.YC = {
     BASE: BASE, PAGE: PAGE,
     renderHeader: renderHeader, renderFooter: renderFooter, renderStarfield: renderStarfield,
-    renderWavefield: renderWavefield,
+    renderWavefield: renderWavefield, renderGalaxy: renderGalaxy,
     toggleTheme: toggleTheme, initTheme: initTheme, systemTheme: systemTheme,
     pageHref: pageHref, asset: asset, param: param,
     getUser: getUser, unreadCount: unreadCount, requireLogin: requireLogin,
@@ -430,12 +729,12 @@
     STATUS: STATUS
   };
 
-  // DOM 就绪后注入导航页脚、星图与水波
+  // DOM 就绪后注入导航页脚、星图、水波与银河
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield();
+      initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
     });
   } else {
-    initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield();
+    initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
   }
 })(window);
