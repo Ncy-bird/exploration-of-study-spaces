@@ -230,6 +230,133 @@
     document.body.insertBefore(w, document.body.firstChild);
   }
 
+  /* ---------- 浅色水波背景（Canvas，水在下天在上；参考 wave-bg-code / bowen.html） ----------
+     12 层正弦波叠加，只画视口下半屏（45%~100%），上缘用 destination-out 柔和擦除；
+     线色跟随 --yc-primary-2；深色/后台/减少动画时真正停止 rAF。零外部依赖。
+  */
+  function renderWavefield() {
+    if (document.getElementById('yc-wavefield')) return;   // 幂等
+    var reduceMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var reduced = !!(reduceMQ && reduceMQ.matches);
+
+    var wrap = document.createElement('div');
+    wrap.id = 'yc-wavefield';
+    wrap.className = 'yc-wavefield';
+    wrap.setAttribute('aria-hidden', 'true');
+    var canvas = document.createElement('canvas');
+    wrap.appendChild(canvas);
+    document.body.insertBefore(wrap, document.body.firstChild);
+
+    var ctx = canvas.getContext('2d');
+    var W = 0, H = 0, time = 0, rafId = 0;
+    var lineRGB = { r: 40, g: 79, b: 92 };
+
+    // bowen.html 下半屏参数：每层带 yOffset:0（wave-bg.js 漏此字段会 NaN）
+    var WAVES = [
+      { baseY: 0.55, amp: 38, freq: 0.006,  speed: 0.012, phase: 0.0, opacity: 0.32, yOffset: 0 },
+      { baseY: 0.60, amp: 34, freq: 0.007,  speed: 0.010, phase: 0.4, opacity: 0.29, yOffset: 0 },
+      { baseY: 0.65, amp: 32, freq: 0.0055, speed: 0.014, phase: 1.1, opacity: 0.26, yOffset: 0 },
+      { baseY: 0.70, amp: 30, freq: 0.008,  speed: 0.011, phase: 0.7, opacity: 0.23, yOffset: 0 },
+      { baseY: 0.75, amp: 26, freq: 0.0065, speed: 0.013, phase: 1.8, opacity: 0.20, yOffset: 0 },
+      { baseY: 0.80, amp: 24, freq: 0.0075, speed: 0.009, phase: 2.3, opacity: 0.17, yOffset: 0 },
+      { baseY: 0.84, amp: 22, freq: 0.005,  speed: 0.015, phase: 0.2, opacity: 0.14, yOffset: 0 },
+      { baseY: 0.88, amp: 20, freq: 0.006,  speed: 0.012, phase: 1.5, opacity: 0.11, yOffset: 0 },
+      { baseY: 0.92, amp: 18, freq: 0.007,  speed: 0.008, phase: 2.9, opacity: 0.09, yOffset: 0 },
+      { baseY: 0.95, amp: 16, freq: 0.0055, speed: 0.010, phase: 0.9, opacity: 0.07, yOffset: 0 },
+      { baseY: 0.97, amp: 14, freq: 0.0065, speed: 0.013, phase: 2.0, opacity: 0.06, yOffset: 0 },
+      { baseY: 0.99, amp: 12, freq: 0.008,  speed: 0.011, phase: 1.3, opacity: 0.05, yOffset: 0 }
+    ];
+
+    function parseCSSColor(raw) {
+      var s = (raw || '').trim();
+      var hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+      if (hex) {
+        var v = hex[1];
+        if (v.length === 3) v = v.split('').map(function (c) { return c + c; }).join('');
+        return { r: parseInt(v.substr(0, 2), 16), g: parseInt(v.substr(2, 2), 16), b: parseInt(v.substr(4, 2), 16) };
+      }
+      var rgb = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(s);
+      if (rgb) return { r: +rgb[1], g: +rgb[2], b: +rgb[3] };
+      return { r: 40, g: 79, b: 92 };
+    }
+    function readLineColor() {
+      try {
+        var v = getComputedStyle(document.documentElement).getPropertyValue('--yc-primary-2');
+        if (v) lineRGB = parseCSSColor(v);
+      } catch (e) {}
+    }
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function drawWave(w) {
+      var baseY = w.baseY * H + w.yOffset;
+      var amp = w.amp * Math.min(1, H / 760);
+      var phase = w.phase + time * w.speed;
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      for (var x = 0; x <= W; x += 2) {
+        var y = baseY
+          + Math.sin(x * w.freq + phase) * amp
+          + Math.sin(x * w.freq * 1.7 + phase * 1.3) * (amp * 0.25)
+          + Math.sin(x * w.freq * 0.5 + phase * 0.7) * (amp * 0.4);
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(' + lineRGB.r + ',' + lineRGB.g + ',' + lineRGB.b + ',' + w.opacity + ')';
+      ctx.lineWidth = 1.0;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    function shouldRun() {
+      return !reduced && document.documentElement.dataset.theme !== 'dark' && document.visibilityState !== 'hidden';
+    }
+    function frame() {
+      if (!shouldRun()) { rafId = 0; return; }        // 深色/后台/减少动画：真正停帧
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, H * 0.45, W, H * 0.55);             // 只画下半屏（水）
+      ctx.clip();
+      for (var i = 0; i < WAVES.length; i++) drawWave(WAVES[i]);
+      // destination-out 只擦 canvas 自身像素，做水天柔和分界，不碰 body::before 云晕
+      ctx.globalCompositeOperation = 'destination-out';
+      var fade = ctx.createLinearGradient(0, H * 0.45, 0, H * 0.60);
+      fade.addColorStop(0, 'rgba(0,0,0,1)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, H * 0.45, W, H * 0.15);
+      ctx.restore();
+      time += 1;
+      rafId = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (rafId || !shouldRun()) return;
+      readLineColor();
+      time = 0;
+      rafId = requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', function () { if (shouldRun()) start(); else stop(); });
+    if (window.MutationObserver) {
+      new MutationObserver(function () { if (shouldRun()) start(); else stop(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+    if (reduceMQ && reduceMQ.addEventListener) {
+      reduceMQ.addEventListener('change', function (e) { reduced = e.matches; if (reduced) stop(); else start(); });
+    }
+    resize();
+    start();
+  }
+
   /* ---------- URL 参数 ---------- */
   function param(name, fallback) {
     var m = new RegExp('[?&]' + name + '=([^&#]*)').exec(location.search);
@@ -295,6 +422,7 @@
   global.YC = {
     BASE: BASE, PAGE: PAGE,
     renderHeader: renderHeader, renderFooter: renderFooter, renderStarfield: renderStarfield,
+    renderWavefield: renderWavefield,
     toggleTheme: toggleTheme, initTheme: initTheme, systemTheme: systemTheme,
     pageHref: pageHref, asset: asset, param: param,
     getUser: getUser, unreadCount: unreadCount, requireLogin: requireLogin,
@@ -302,12 +430,12 @@
     STATUS: STATUS
   };
 
-  // DOM 就绪后注入导航页脚与星图
+  // DOM 就绪后注入导航页脚、星图与水波
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      initTheme(); renderHeader(); renderFooter(); renderStarfield();
+      initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield();
     });
   } else {
-    initTheme(); renderHeader(); renderFooter(); renderStarfield();
+    initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield();
   }
 })(window);

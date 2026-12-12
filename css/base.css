@@ -26,9 +26,9 @@ body::before {
   position: fixed; inset: -20%;
   z-index: 0; pointer-events: none;
   background-image:
-    radial-gradient(ellipse 46% 40% at 18% 12%, var(--yc-nebula-2), transparent 64%),
-    radial-gradient(ellipse 42% 38% at 84% 22%, var(--yc-nebula-1), transparent 62%),
-    radial-gradient(ellipse 50% 44% at 52% 96%, var(--yc-nebula-3), transparent 66%);
+    radial-gradient(ellipse 34% 28% at 30% 34%, var(--yc-nebula-2), transparent 64%),
+    radial-gradient(ellipse 32% 26% at 70% 34%, var(--yc-nebula-1), transparent 62%),
+    radial-gradient(ellipse 38% 30% at 50% 26%, var(--yc-nebula-3), transparent 66%);
   background-repeat: no-repeat;
   transform-origin: 50% 50%;
   animation: yc-nebula-drift 18s ease-in-out infinite alternate;
