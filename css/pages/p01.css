@@ -12,8 +12,8 @@
 .p01-notice .yc-carousel {
   background: linear-gradient(115deg,
     var(--yc-primary-soft) 0%,
-    var(--yc-surface) 48%,
-    var(--yc-nebula-1) 100%);
+    var(--yc-surface) 55%,
+    var(--yc-surface-3) 100%);
   border: 1px solid var(--yc-border);
 }
 .p01-notice-slide {

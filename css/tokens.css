@@ -6,32 +6,32 @@
    ============================================================ */
 
 :root {
-  /* 基础色板 · 浅色（默认） */
-  --yc-bg:            #F1EBDD;  /* 宣纸底（加深，拉开与白卡片的层次） */
-  --yc-surface:       #FFFCF4;  /* 卡片面 */
-  --yc-surface-2:     #E7E0CD;  /* 次级面 */
-  --yc-text:          #2E3A35;  /* 远黛墨 */
-  --yc-text-sub:      #6E7A73;
-  --yc-text-faint:    #9AA39D;
-  --yc-primary:       #2F6F6A;  /* 宣纸青 */
-  --yc-primary-2:     #284F5C;  /* 远黛青 */
-  --yc-primary-soft:  #DCEBE6;
-  --yc-accent:        #8FBF9F;  /* 浅荷绿 */
-  --yc-border:        #E2DED2;
-  --yc-border-strong: #C9C3B3;
-  --yc-shadow:        0 6px 20px rgba(40, 79, 92, .08);
-  --yc-shadow-strong: 0 12px 32px rgba(40, 79, 92, .14);
-  --yc-overlay:       rgba(46, 58, 53, .45);
+  /* 基础色板 · 浅色（默认）· 青瓷月白 */
+  --yc-bg:            #E2EAE7;  /* 月白青灰底（桌面，比卡片明显深） */
+  --yc-surface:       #FFFFFF;  /* 卡片面（纯白，与背景拉开明度差） */
+  --yc-surface-2:     #F0F5F3;  /* 次级面 */
+  --yc-text:          #233B3A;  /* 远黛墨转冷 */
+  --yc-text-sub:      #4A6663;
+  --yc-text-faint:    #546965;
+  --yc-primary:       #35666C;  /* 主色：远黛青偏冷 */
+  --yc-primary-2:     #24474E;  /* 深一档，按钮渐变有层次 */
+  --yc-primary-soft:  #D9EAE6;
+  --yc-accent:        #7FB0A3;  /* 青瓷绿（承接浅荷绿） */
+  --yc-border:        #C8D8D3;  /* 边框加深，边界可见 */
+  --yc-border-strong: #A9C1BB;
+  --yc-shadow:        0 6px 20px rgba(30, 70, 70, .13);
+  --yc-shadow-strong: 0 12px 32px rgba(30, 70, 70, .20);
+  --yc-overlay:       rgba(35, 59, 58, .50);
 
-  /* 层次扩展色 · 浅色（宣纸的阴阳面） */
-  --yc-deep:          #E7E0CD;  /* 最深：纸背 */
-  --yc-surface-3:     #EBE5D4;  /* 第三层表面 */
-  --yc-accent-2:      #7C9CB6;  /* 第二点缀：远山青灰 */
-  --yc-glow:          rgba(47, 111, 106, .10);  /* 柔光 */
-  --yc-border-glow:   #8FBF9F;
-  --yc-nebula-1:      rgba(112, 146, 176, .34);  /* 远山青灰晕染 */
-  --yc-nebula-2:      rgba(126, 180, 148, .32);  /* 浅荷绿晕染 */
-  --yc-nebula-3:      rgba(47, 111, 106, .24);   /* 宣纸青晕染 */
+  /* 层次扩展色 · 浅色（青瓷的阴阳面） */
+  --yc-deep:          #D4E0DC;  /* 最深：纸背 */
+  --yc-surface-3:     #E8F0ED;  /* 第三层表面 */
+  --yc-accent-2:      #6E96A0;  /* 第二点缀：远山青灰 */
+  --yc-glow:          rgba(53, 102, 108, .12);  /* 柔光 */
+  --yc-border-glow:   #7FB0A3;
+  --yc-nebula-1:      rgba(110, 150, 165, .26);  /* 远山青灰晕染 */
+  --yc-nebula-2:      rgba(127, 176, 163, .24);  /* 浅荷绿晕染 */
+  --yc-nebula-3:      rgba(53, 102, 108, .18);   /* 宣纸青晕染 */
 
   /* 星图配色（浅色兜底；深色主题在下方覆盖） */
   --yc-star-line:     rgba(124, 156, 182, .35);  /* 星座连线 */
