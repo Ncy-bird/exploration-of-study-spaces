@@ -38,12 +38,6 @@
 :root:not([data-theme="dark"]) .yc-nav a.is-active {
   box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .55);
 }
-/* 深底上换成黑底白光 logo，用 screen 混合让黑底融入导航 */
-:root:not([data-theme="dark"]) .yc-logo .logo-light { display: none; }
-:root:not([data-theme="dark"]) .yc-logo .logo-dark {
-  display: block;
-  mix-blend-mode: screen;
-}
 .yc-header-inner {
   max-width: none; width: 100%; height: 100%;
   padding: 0 10px;
@@ -98,12 +92,12 @@
   vertical-align: 1px;
 }
 
-/* 导航元素 hover：光在文字之下，isolation 不可删（否则 z-index:-1 掉到导航背后） */
-.yc-logo, .yc-nav a, .yc-header-actions a, .yc-icon-btn {
+/* 导航交互元素 hover：光在文字之下，isolation 不可删（否则 z-index:-1 掉到导航背后）；logo 不参与任何 hover 交互 */
+.yc-nav a, .yc-header-actions a, .yc-icon-btn {
   position: relative;
   isolation: isolate;
 }
-.yc-logo::after, .yc-icon-btn::after,
+.yc-icon-btn::after,
 .yc-nav a::after, .yc-header-actions a::after {
   content: "";
   position: absolute;
@@ -111,14 +105,14 @@
   pointer-events: none;
   transition: transform var(--yc-motion) ease, opacity var(--yc-motion) ease;
 }
-/* logo 与主题按钮：线性光自底部上涌，保持现状 */
-.yc-logo::after, .yc-icon-btn::after {
+/* 主题按钮：线性光自底部上涌，保持现状 */
+.yc-icon-btn::after {
   inset: 0;
   background: linear-gradient(to top, var(--yc-nav-glow) 0%, var(--yc-nav-glow-mid) 45%, transparent 100%);
   transform: translateY(100%);
   opacity: 0;
 }
-.yc-logo:hover::after, .yc-icon-btn:hover::after {
+.yc-icon-btn:hover::after {
   transform: translateY(0);
   opacity: 1;
 }
@@ -134,7 +128,7 @@
   transform: translateY(0);
   opacity: 1;
 }
-/* 右侧登录/消息：hover 时下方浮出一条横线 */
+/* 右侧登录/消息：hover 时下方浮出一条横线（覆盖全局 a:hover 下划线，避免两条线） */
 .yc-header-actions a::after {
   inset: auto 0 2px 0;
   height: 2px;
@@ -143,13 +137,14 @@
   transform-origin: center;
   opacity: 1;
 }
+.yc-header-actions a:hover { text-decoration: none; }
 .yc-header-actions a:hover::after { transform: scaleX(1); }
 :root[data-theme="dark"] .yc-header-actions a::after { background: var(--yc-primary); }
-.yc-logo, .yc-nav a, .yc-icon-btn { overflow: hidden; }
-.yc-logo, .yc-icon-btn { border-radius: var(--yc-radius-sm); }
+.yc-nav a, .yc-icon-btn { overflow: hidden; }
+.yc-icon-btn { border-radius: var(--yc-radius-sm); }
 .yc-icon-btn { border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) {
-  .yc-logo::after, .yc-nav a::after,
+  .yc-nav a::after,
   .yc-header-actions a::after, .yc-icon-btn::after { transition: none; }
 }
 
