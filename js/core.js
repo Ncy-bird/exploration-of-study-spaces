@@ -108,6 +108,26 @@
   ];
   function isActive(p) { return PAGE === p || PAGE.indexOf(p + '-') === 0; }
 
+  /* ---------- 面包屑元数据：data-page -> 显示名 / 父栏目 / 本页文件 ---------- */
+  var PAGE_META = {
+    'P02':   { name: '空间查询与预约', parent: 'P02', parentName: '空间查询与预约', file: 'p02.html' },
+    'P03':   { name: '座位使用管理',   parent: 'P03', parentName: '座位使用',       file: 'p03.html' },
+    'P04':   { name: '消息与服务',     parent: 'P04', parentName: '消息服务',       file: 'p04.html' },
+    'P05':   { name: '个人中心',       parent: 'P05', parentName: '个人中心',       file: 'p05.html' },
+    'P06':   { name: '自习社区',       parent: 'P06', parentName: '自习社区',       file: 'p06.html' },
+    'P07':   { name: '志愿者工作台',   parent: 'P07', parentName: '志愿者工作台',   file: 'p07.html' },
+    'P02-01': { name: '数字地图展示',   parent: 'P02', parentName: '空间查询与预约', file: 'p02-01.html' },
+    'P02-02': { name: '空间与设施详情', parent: 'P02', parentName: '空间查询与预约', file: 'p02-02.html' },
+    'P02-03': { name: '预约登记与确认', parent: 'P02', parentName: '空间查询与预约', file: 'p02-03.html' },
+    'P04-01': { name: '消息中心',       parent: 'P04', parentName: '消息服务',       file: 'p04-01.html' },
+    'P04-02': { name: '遗留物品服务',   parent: 'P04', parentName: '消息服务',       file: 'p04-02.html' },
+    'P05-01': { name: '账号与系统',     parent: 'P05', parentName: '个人中心',       file: 'p05-01.html' },
+    'P05-02': { name: '信用与记录',     parent: 'P05', parentName: '个人中心',       file: 'p05-02.html' },
+    'P05-03': { name: '星标与偏好设置', parent: 'P05', parentName: '个人中心',       file: 'p05-03.html' },
+    'P07-01': { name: '任务与请求',     parent: 'P07', parentName: '志愿者工作台',   file: 'p07-01.html' },
+    'P07-02': { name: '个人管理中心',   parent: 'P07', parentName: '志愿者工作台',   file: 'p07-02.html' }
+  };
+
   function getUser() {
     try { return JSON.parse(localStorage.getItem('yc-user') || 'null'); } catch (e) { return null; }
   }
@@ -167,6 +187,27 @@
   function renderFooter() {
     var el = document.getElementById('site-footer');
     if (el) el.innerHTML = footerHTML();
+  }
+  function renderBreadcrumb() {
+    if (PAGE === 'P01') return;                                  // 首页不注入
+    var main = document.querySelector('.yc-main');
+    if (!main || main.querySelector('.yc-breadcrumb')) return;   // 幂等
+    var meta = PAGE_META[PAGE];
+    if (!meta) return;                                           // 未登记页安全降级
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var sep = '<span class="yc-breadcrumb-sep" aria-hidden="true">›</span>';
+    var parts = ['<a href="' + homeHref() + '">首页</a>'];
+    if (meta.parent !== PAGE) {
+      var p = PAGE_META[meta.parent];
+      if (p) parts.push('<a href="' + pageHref(p.file) + '">' + esc(meta.parentName) + '</a>');
+    }
+    parts.push('<span class="yc-breadcrumb-current" aria-current="page">' + esc(meta.name) + '</span>');
+    var nav = document.createElement('nav');
+    nav.className = 'yc-breadcrumb';
+    nav.setAttribute('aria-label', '面包屑导航');
+    nav.innerHTML = parts.join(sep);
+    main.insertBefore(nav, main.firstElementChild);
   }
 
   /* ---------- 星空渲染 ---------- */
@@ -721,7 +762,8 @@
   /* ---------- 暴露 ---------- */
   global.YC = {
     BASE: BASE, PAGE: PAGE,
-    renderHeader: renderHeader, renderFooter: renderFooter, renderStarfield: renderStarfield,
+    renderHeader: renderHeader, renderBreadcrumb: renderBreadcrumb, renderFooter: renderFooter,
+    renderStarfield: renderStarfield,
     renderWavefield: renderWavefield, renderGalaxy: renderGalaxy,
     toggleTheme: toggleTheme, initTheme: initTheme, systemTheme: systemTheme,
     pageHref: pageHref, homeHref: homeHref, asset: asset, param: param,
@@ -733,9 +775,9 @@
   // DOM 就绪后注入导航页脚、星图、水波与银河
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
+      initTheme(); renderHeader(); renderBreadcrumb(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
     });
   } else {
-    initTheme(); renderHeader(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
+    initTheme(); renderHeader(); renderBreadcrumb(); renderFooter(); renderStarfield(); renderWavefield(); renderGalaxy();
   }
 })(window);

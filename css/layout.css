@@ -195,6 +195,25 @@
 /* 区块通用包裹（data-block 容器由各页自行声明） */
 [data-block] { scroll-margin-top: calc(var(--yc-nav-h) + 16px); }
 
+/* ---------- 面包屑导航（core.js 动态注入，P01 首页不显示） ---------- */
+.yc-breadcrumb {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 18px; padding: 2px 0 0;
+  font-family: var(--yc-font-ui); font-size: .9rem; line-height: 1.5;
+  color: var(--yc-text-sub);
+  animation: none;
+}
+.yc-breadcrumb a {
+  color: var(--yc-text-sub); text-decoration: none;
+  padding: 2px 6px; border-radius: var(--yc-radius-sm);
+  transition: color var(--yc-motion), background-color var(--yc-motion);
+}
+.yc-breadcrumb a:hover {
+  color: var(--yc-primary); background: var(--yc-primary-soft); text-decoration: none;
+}
+.yc-breadcrumb-sep { color: var(--yc-text-faint); user-select: none; }
+.yc-breadcrumb-current { color: var(--yc-primary); font-weight: 600; padding: 2px 6px; }
+
 /* 响应式 */
 @media (max-width: 1100px) {
   .yc-nav { margin-inline: clamp(8px, 1.5vw, 20px); }
@@ -209,4 +228,6 @@
   .yc-header-inner { gap: 8px; padding: 0 8px; }
   .yc-header-actions { gap: 8px; }
   .yc-logo span { display: none; }
+  .yc-breadcrumb { gap: 5px; font-size: .82rem; margin-bottom: 14px; }
+  .yc-breadcrumb a, .yc-breadcrumb-current { padding: 2px 4px; }
 }
