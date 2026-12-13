@@ -1,7 +1,7 @@
 /* ============================================================
    data.js — 数据读取与本地状态封装
    · 静态数据来自 window.YC_DATA（data/*.data.js 加载）
-   · 座位状态覆盖存 sessionStorage（同标签页跨页面保留）
+   · 座位状态覆盖存 localStorage（跨页面/跨标签保留；旧 session 值首次读取时迁移）
    · 用户/星标/预约/签到/信用/工单/帖子存 localStorage
    公共文件，吴迪主笔
    ============================================================ */
@@ -19,9 +19,17 @@
     } catch (e) { return fallback !== undefined ? fallback : null; }
   }
   function write(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      emit('yc:data', { key: key });   // 同标签页写入不会触发 storage，必须显式通知
+    } catch (e) {}
   }
-  function remove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+  function remove(key) {
+    try {
+      localStorage.removeItem(key);
+      emit('yc:data', { key: key });
+    } catch (e) {}
+  }
 
   /* ---------- 存储键 ---------- */
   var K = {
@@ -31,9 +39,33 @@
     SEAT_OVERRIDE: 'yc-seat-overrides'
   };
 
+  /* ---------- 轻量事件总线 ---------- */
+  var _handlers = {};
+  function on(evt, fn) {
+    if (typeof fn !== 'function') return;
+    (_handlers[evt] = _handlers[evt] || []).push(fn);
+  }
+  function emit(evt, payload) {
+    (_handlers[evt] || []).forEach(function (fn) { try { fn(payload); } catch (e) {} });
+  }
+
+  // 跨标签页同步：storage 事件只在“其他文档”触发
+  var DATA_KEYS = [K.STARS, K.BOOKINGS, K.CHECKIN, K.CREDITS, K.TICKETS,
+    K.POSTS, K.READ, K.TASKS, K.SEAT_OVERRIDE];
+  window.addEventListener('storage', function (e) {
+    if (e.key && DATA_KEYS.indexOf(e.key) >= 0) {
+      emit('yc:data', { key: e.key, fromStorage: true });
+    }
+  });
+
   /* ---------- 座位 ---------- */
   function getSeats() {
-    var ov = readSession(K.SEAT_OVERRIDE, {});
+    var ov = read(K.SEAT_OVERRIDE, null);
+    if (!ov) {
+      // 兼容旧版 sessionStorage 覆盖：首次读取时迁移到 localStorage
+      ov = readSession(K.SEAT_OVERRIDE, {});
+      if (ov && Object.keys(ov).length) write(K.SEAT_OVERRIDE, ov);
+    }
     return (D.seats || []).map(function (s) {
       return Object.assign({}, s, { status: ov[s.seat_id] || s.status });
     });
@@ -46,9 +78,9 @@
   }
   function setSeatStatus(seatId, status) {
     if (YC.STATUS && YC.STATUS.indexOf(status) < 0) return false;
-    var ov = readSession(K.SEAT_OVERRIDE, {});
+    var ov = read(K.SEAT_OVERRIDE, {});
     ov[seatId] = status;
-    try { sessionStorage.setItem(K.SEAT_OVERRIDE, JSON.stringify(ov)); } catch (e) {}
+    write(K.SEAT_OVERRIDE, ov);
     return true;
   }
   function countBySpace(spaceCode) {
@@ -72,10 +104,20 @@
     if (!s) { s = DEFAULT_STARS.slice(); write(K.STARS, s); }
     return s;
   }
-  function toggleStar(seatId) {
+  function setStars(list) {
+    write(K.STARS, Array.isArray(list) ? list.slice() : []);
+    return getStars();
+  }
+  function setStar(seatId, on) {
     var s = getStars(), i = s.indexOf(seatId);
-    if (i >= 0) s.splice(i, 1); else s.push(seatId);
-    write(K.STARS, s); return s;
+    if (on && i < 0) s.push(seatId);
+    if (!on && i >= 0) s.splice(i, 1);
+    write(K.STARS, s);
+    return s;
+  }
+  function toggleStar(seatId) {
+    var s = getStars();
+    return setStar(seatId, s.indexOf(seatId) < 0);
   }
 
   /* ---------- 预约与签到（P02-03 / P03） ---------- */
@@ -146,6 +188,7 @@
     if (r.indexOf(id) < 0) { r.push(id); write(K.READ, r); }
     if (YC.renderHeader) YC.renderHeader();
   }
+  function getNotices() { return D.notices || []; }
   function getTickets() { return read(K.TICKETS, []); }
   function addTicket(t) { var l = getTickets(); t.id = t.id || ('BR' + Date.now()); t.status = '已提交'; l.unshift(t); write(K.TICKETS, l); return t; }
   function getPosts() {
@@ -159,13 +202,14 @@
   Object.assign(YC, {
     STORE_KEYS: K,
     read: read, write: write, remove: remove,
+    on: on, emit: emit,
     getSeats: getSeats, getSeat: getSeat, setSeatStatus: setSeatStatus, countBySpace: countBySpace,
     getSpaces: getSpaces, getSpace: getSpace,
-    getStars: getStars, toggleStar: toggleStar, DEFAULT_STARS: DEFAULT_STARS,
+    getStars: getStars, setStars: setStars, setStar: setStar, toggleStar: toggleStar, DEFAULT_STARS: DEFAULT_STARS,
     book: book, currentBooking: currentBooking,
     checkin: checkin, temporaryLeave: temporaryLeave, returnConfirm: returnConfirm, endUse: endUse,
     getCredits: getCredits, addCredit: addCredit,
-    markNoticeRead: markNoticeRead,
+    markNoticeRead: markNoticeRead, getNotices: getNotices,
     getTickets: getTickets, addTicket: addTicket,
     getPosts: getPosts, addPost: addPost, getTasks: getTasks
   });

@@ -94,6 +94,7 @@
   /* ---------- 路径工具 ---------- */
   function inPages() { return BASE === '../'; }
   function pageHref(file) { return inPages() ? file : 'pages/' + file; }   // 页面间链接
+  function homeHref() { return inPages() ? '../index.html' : 'index.html'; } // 回首页（根目录）
   function asset(path) { return BASE + path; }                            // 静态资源
 
   /* ---------- 导航数据 ---------- */
@@ -124,13 +125,13 @@
       : '';
     return '' +
       '<header class="yc-header"><div class="yc-header-inner">' +
-        '<a class="yc-logo" href="' + (inPages() ? 'index.html' : 'index.html') + '">' +
+        '<a class="yc-logo" href="' + homeHref() + '">' +
           '<img class="logo-light" src="' + asset('assets/logo-light.png') + '" alt="云窗自习">' +
           '<img class="logo-dark" src="' + asset('assets/logo-dark.png') + '" alt="云窗自习">' +
           '<span>云窗自习</span></a>' +
         '<nav class="yc-nav" aria-label="主导航">' +
           NAV.map(function (item) {
-            return '<a href="' + (item[1] === '首页' ? (inPages() ? 'index.html' : 'index.html') : pageHref(item[2])) +
+            return '<a href="' + (item[1] === '首页' ? homeHref() : pageHref(item[2])) +
               '" class="' + (isActive(item[0]) ? 'is-active' : '') + '">' + item[1] + '</a>';
           }).join('') + roleExtra +
         '</nav>' +
@@ -723,7 +724,7 @@
     renderHeader: renderHeader, renderFooter: renderFooter, renderStarfield: renderStarfield,
     renderWavefield: renderWavefield, renderGalaxy: renderGalaxy,
     toggleTheme: toggleTheme, initTheme: initTheme, systemTheme: systemTheme,
-    pageHref: pageHref, asset: asset, param: param,
+    pageHref: pageHref, homeHref: homeHref, asset: asset, param: param,
     getUser: getUser, unreadCount: unreadCount, requireLogin: requireLogin,
     tag: tag, toast: toast, modal: modal, countdown: countdown,
     STATUS: STATUS

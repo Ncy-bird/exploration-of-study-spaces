@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>云窗自习 · 志愿者工作台</title>
+  <meta name="description" content="志愿者工作台：身份卡、任务与请求入口、个人管理中心入口与今日任务概览。">
+  <script src="../js/intro-gate.js"></script>
   <script>
     try {
       var t = localStorage.getItem('yc-theme');
@@ -22,22 +24,59 @@
   <main class="yc-main yc-container">
     <div class="yc-page-head">
       <h1>志愿者工作台</h1>
-      <p>归属页面：P07　|　负责人：翟嘉怡　|　线框图：P07（作业3）</p>
+      <p>确认身份 → 进入业务 → 优先处理今日待办</p>
     </div>
+    <div id="p07-gate"></div>
 
-    <p class="yc-muted">以下区块按《区块编号》表预留，请在本页内实现对应内容。区块容器上的 data-block 值不得修改。</p>
-    <section data-block="P07-01" class="yc-card" style="margin-bottom:16px">
-      <h3>P07-01</h3>
-      <p class="yc-muted yc-small">待实现：按作业3线框图与作业2内容映射表填充本区块内容。</p>
-    </section>
-    <section data-block="P07-02" class="yc-card" style="margin-bottom:16px">
-      <h3>P07-02</h3>
-      <p class="yc-muted yc-small">待实现：按作业3线框图与作业2内容映射表填充本区块内容。</p>
-    </section>
-    <section data-block="P07-03" class="yc-card" style="margin-bottom:16px">
-      <h3>P07-03</h3>
-      <p class="yc-muted yc-small">待实现：按作业3线框图与作业2内容映射表填充本区块内容。</p>
-    </section>
+    <div class="p07-dash">
+      <!-- P07-01 志愿者身份卡 -->
+      <section data-block="P07-01" class="yc-card p07-idcard p07-rise" aria-label="志愿者身份卡">
+        <div class="p07-idtop">
+          <div class="p07-seal" id="p07-seal" aria-hidden="true">周</div>
+          <div>
+            <div class="p07-idname" id="p07-name">小周</div>
+            <span class="p07-idrole">志愿者 · 在岗</span>
+          </div>
+        </div>
+        <dl class="p07-idmeta">
+          <div><dt>工作编号</dt><dd id="p07-workid">ZY-2026-012</dd></div>
+          <div><dt>分管楼宇楼层</dt><dd><ul id="p07-areas"></ul></dd></div>
+          <div><dt>服务时段</dt><dd id="p07-shift">今日 14:00 – 18:00</dd></div>
+          <div><dt>志愿星级</dt><dd id="p07-idstars"></dd></div>
+        </dl>
+        <div class="p07-idfoot">
+          <span>当前未闭环 <strong id="p07-open">0</strong> 项</span>
+          <a href="p07-02.html">个人管理中心 →</a>
+        </div>
+      </section>
+
+      <!-- P07-02 二级页入口卡片组 -->
+      <section data-block="P07-02" class="p07-entries p07-rise" style="--pd:.08s" aria-label="二级页入口">
+        <a class="yc-card yc-card--hover p07-entry" href="p07-01.html">
+          <span class="p07-entry-title">任务与请求<span class="p07-entry-arrow">→</span></span>
+          <p class="p07-entry-desc">浏览遗留物品协助与设施报修请求，接单或转交，现场核实并登记处置。</p>
+          <span class="p07-entry-meta" id="p07-entry-tasks"></span>
+        </a>
+        <a class="yc-card yc-card--hover p07-entry" href="p07-02.html">
+          <span class="p07-entry-title">个人管理中心<span class="p07-entry-arrow">→</span></span>
+          <p class="p07-entry-desc">工作档案、日常巡检记录、未闭环任务交接与结束志愿服务。</p>
+          <span class="p07-entry-meta" id="p07-entry-manage"></span>
+        </a>
+      </section>
+
+      <!-- P07-03 今日任务概览 -->
+      <section data-block="P07-03" class="yc-card p07-overview p07-rise" style="--pd:.16s" aria-label="今日任务概览">
+        <h2 class="yc-card-title yc-mb-0">今日任务概览</h2>
+        <div class="p07-tiles" id="p07-tiles"></div>
+        <div>
+          <div class="p07-priority-title">优先处理 · 等待最久的待接单</div>
+          <div class="p07-priority" id="p07-priority"></div>
+        </div>
+        <div class="p07-overview-foot">
+          <a class="yc-btn yc-btn--block" href="p07-01.html">进入任务与请求</a>
+        </div>
+      </section>
+    </div>
   </main>
 
   <div id="site-footer"></div>
@@ -45,9 +84,7 @@
   <script src="../data/spaces.data.js"></script>
   <script src="../data/seats.data.js"></script>
   <script src="../data/notices.data.js"></script>
-  <script src="../data/posts.data.js"></script>
   <script src="../data/tasks.data.js"></script>
-  <script src="../data/credits-rules.data.js"></script>
   <script src="../js/core.js"></script>
   <script src="../js/data.js"></script>
   <script src="../js/pages/p07.js"></script>

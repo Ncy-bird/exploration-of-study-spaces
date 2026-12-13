@@ -23,6 +23,14 @@
   --yc-shadow-strong: 0 12px 32px rgba(70, 55, 35, .26);
   --yc-overlay:       rgba(46, 58, 53, .50);
 
+  /* 首页专用：玻璃面板与地图标注（底图为固定浅色水彩，两主题文字同色保证对比） */
+  --yc-glass-bg:          rgba(255, 253, 247, .72);
+  --yc-glass-clear:       rgba(255, 253, 247, .36);  /* 首页右侧强透明玻璃：仅 P01 公告/星标使用 */
+  --yc-frame-stroke:      #284F5C;  /* 星标边框：浅色深青（同远黛青） */
+  --yc-map-label-fill:    #FFFFFF;
+  --yc-map-label-stroke:  #2A3A2A;
+  --yc-map-paper:         #E8ECDD;  /* 地图留白纸色，与底图水彩纸底接近 */
+
   /* 层次扩展色 · 浅色（宣纸的阴阳面） */
   --yc-deep:          #D2C9B4;  /* 最深：纸背 */
   --yc-surface-3:     #E8E0CE;  /* 第三层表面 */
@@ -100,6 +108,12 @@
   --yc-shadow:        0 6px 24px rgba(0, 0, 0, .30);
   --yc-shadow-strong: 0 12px 36px rgba(0, 0, 0, .45);
   --yc-overlay:       rgba(3, 10, 24, .72);
+
+  /* 首页专用：深色玻璃与白色星标边框；地图文字沿用浅色值 */
+  --yc-glass-bg:          rgba(18, 42, 74, .68);
+  --yc-glass-clear:       rgba(18, 42, 74, .34);  /* 深色强透明玻璃：可见银河星点 */
+  --yc-frame-stroke:      #FFFFFF;
+  --yc-map-paper:         #0E223E;
 
   /* 层次扩展色 · 深色（深空的多重星云） */
   --yc-deep:          #050E20;  /* 最深：深空 */

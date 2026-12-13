@@ -74,7 +74,7 @@ exploration-of-study-spaces/
 
 | 文件 | P编号 | 页面 | 负责人 | 主要功能 |
 |---|---|---|---|---|
-| index.html | P01 | 首页 | 吴迪 | 导航、实时看板、星标看板、公告轮播 |
+| index.html | P01 | 首页 | 吴迪 | 导航、燕园楼宇地图（玻璃搜索）、滚动公告、星标空间；localStorage 实时联动 |
 | p02.html | P02 | 空间查询与预约 | 刘珣 | 模块入口、二级页卡片、预约提醒 |
 | p02-01.html | P02-01 | 数字地图展示 | 刘珣 | 楼栋楼层切换、色块图、空闲概览 |
 | p02-02.html | P02-02 | 空间与设施详情 | 刘珣 | 座位列表、状态标签、设施筛选 |
@@ -92,13 +92,15 @@ exploration-of-study-spaces/
 | p07-01.html | P07-01 | 任务与请求 | 翟嘉怡 | 任务通知、请求列表、处置 |
 | p07-02.html | P07-02 | 个人管理中心 | 翟嘉怡 | 巡检记录、交接、结束服务 |
 
+首页交互（P01）：采用通栏铺满布局。左侧燕园楼宇地图上方为三行标题与玻璃搜索框，地图显示 11 栋楼宇，数字与三色状态由 `YC.countBySpace()` 实时计算；无座位数据的楼宇显示“暂无座位数据”，不伪造数字。玻璃搜索框本地过滤楼宇，回车唯一命中跳 `pages/p02-01.html?space=<code>`。右上公告纵向滚动并跳 `pages/p04-01.html?id=<id>`；右下星标面板按参考样式展示星标条目（浅色深青边框 / 深色白边框，底色跟随主题），点条目跳 `pages/p02-03.html?seat=<id>`。地图弹窗可改座位五态状态。**首页不提供任何星标增删入口**：星标的“设为 / 取消”全部留给 P05-03 个人中心，首页仍订阅 `YC.on('yc:data')` 即时重绘展示。座位状态写入 `localStorage`，首页及其他标签同步更新。布局为通栏铺满并留出上下呼吸空间；右侧公告与星标为半透明玻璃质感，左侧地图保持原样。
+
 ## 6. 公共组件使用说明
 
 导航与页脚：每个页面放 `<div id="site-header"></div>` 和 `<div id="site-footer"></div>`，`js/core.js` 会自动注入。要让导航高亮某页，正确设置 `<body data-page="...">` 即可。
 
 主题切换：`<head>` 中的防闪烁脚本先定主题；右上角 ◐ 按钮切换，写入 `localStorage.yc-theme`；未手动设置过则跟随系统 `prefers-color-scheme`。
 
-组件函数：`YC.tag()` `YC.toast()` `YC.modal()` `YC.countdown()` `YC.param()` `YC.pageHref()` 等，详见 `CONVENTIONS.md` 第4节。
+组件函数：`YC.tag()` `YC.toast()` `YC.modal()` `YC.countdown()` `YC.param()` `YC.pageHref()` 等，详见 `CONVENTIONS.md` 第4节。数据函数 `YC.getSpaces()` `YC.countBySpace()` `YC.getSeat()` `YC.setSeatStatus()` `YC.getStars()` `YC.setStar()` `YC.getNotices()`；订阅数据变化用 `YC.on('yc:data', handler)`（同一浏览器其他标签写入也会触发）。其中 `YC.setStar()` / `YC.setStars()` / `YC.toggleStar()` 由 P05-03 个人中心负责调用；首页只读 `YC.getStars()` 做展示。
 
 ## 7. 数据文件字段说明
 
@@ -156,3 +158,14 @@ P03 状态机：`未签到 → 使用中 → 临时保留 → 使用中 → 结�
 | 孙俊雯 | P04 消息服务、P05 个人中心 | `p04*.html`、`p05*.html`、`css/pages/p04.css`、`p05.css` 等 |
 | 张斓馨 | P06 自习社区、内容资源与素材 | `p06.html`、`css/pages/p06.css`、`js/pages/p06.js`、`assets/` |
 | 翟嘉怡 | 组长、P07 志愿者工作台、部署与展廊 | `p07*.html`、`css/pages/p07.css`、`js/pages/p07.js` |
+
+## 13. 版本包说明（releases/）
+
+仓库 `releases/` 下保留两个可直接双击打开的完整站点压缩包，均无需后端：
+
+| 文件 | 用途 | 校验 md5 |
+|---|---|---|
+| `releases/云窗自习全网站v4.zip` | **首页整合前的历史快照**：组员 P02–P07 页面与开场动画已齐、含新增帖子 `CW-SQ-005`，但首页仍是旧版，不含燕园楼宇地图素材（`map-v2.jpg` / `frame.png`）与三项体验修复。用于版本对比留档。 | `cd59541255c6b7ff3e9ed24644101e19` |
+| `releases/云窗自习全网站v5-更新首页版.zip` | **最终版**：整合了地图 + 公告 + 星标首页，含精准热区、logo 回放推窗动画、全站淡入上浮三项修复；单层 `云窗自习全网站v5/` 顶层目录，解压后双击 `index.html` 即可。 | `46b286259f1b9296b79b590a3d6594aa` |
+
+组员请以 v5 为准；v4 仅供回溯。压缩包的 `index.html` 需**先解压再打开**，直接在压缩包虚拟路径里双击会加载不到 `css/`、`js/`、`data/`、`assets/`。
