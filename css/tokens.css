@@ -71,6 +71,14 @@
   /* 字体 */
   --yc-font: "宋体", "华文中宋", SimSun, "Songti SC", serif;
   --yc-font-ui: "微软雅黑", "Microsoft YaHei", "PingFang SC", sans-serif;
+
+  /* 顶部导航：浅色深底，配色与主按钮一致 */
+  --yc-nav-grad:       linear-gradient(120deg, var(--yc-primary), var(--yc-primary-2));
+  --yc-nav-fg:         #F4F8F6;
+  --yc-nav-fg-active:  #FFFFFF;
+  --yc-nav-underlay:   rgba(255, 255, 255, .12);
+  --yc-nav-glow:       rgba(143, 191, 159, .55);
+  --yc-font-lisu:      "隶书", LiSu, SimLi, "华文隶书", STLiti, "宋体", SimSun, serif;
 }
 
 /* 深色 · 银河自习室 */
@@ -123,6 +131,7 @@
   --yc-warning: #F0C765;
   --yc-error:   #F08C8C;
   --yc-info:    #6FB4F0;
+  --yc-nav-glow: rgba(95, 182, 232, .45);  /* 深色主题仅覆盖导航发光色 */
 }
 
 /* 减少动效偏好 */
